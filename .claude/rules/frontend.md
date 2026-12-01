@@ -35,7 +35,7 @@ CSS Modules の設定（`vite.config.ts`）:
 // NG: 年がビルド時の値で HTML に固定され、年をまたぐとハイドレーション不一致
 const year = new Date().getFullYear();
 
-// OK: Footer/hooks.tsx（state と副作用はローカルフックに書く）
+// OK: Footer/hooks.ts（state と副作用はローカルフックに書く）
 // 事前描画では出さず（null は何も描画されない）、描画後にブラウザの年を入れる
 const [year, setYear] = useState<number | null>(null);
 useEffect(() => {
