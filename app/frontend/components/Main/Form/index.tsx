@@ -1,3 +1,4 @@
+import { IconClose, IconCopy } from "@/components/Icon";
 import { useFormHooks } from "@/components/Main/Form/hooks";
 import styles from "@/components/Main/Form/style.module.scss";
 
@@ -45,9 +46,7 @@ const Form = () => {
           onClick={handleClickCopyButton}
           aria-label="コピーする"
         >
-          <span className="material-icons-round" aria-hidden="true">
-            content_copy
-          </span>
+          <IconCopy />
         </button>
       </output>
     );
@@ -77,9 +76,7 @@ const Form = () => {
                 aria-label="入力内容をクリア"
                 disabled={!watch("url")}
               >
-                <span className="material-icons-round" aria-hidden="true">
-                  close
-                </span>
+                <IconClose />
               </button>
             </div>
           </div>
