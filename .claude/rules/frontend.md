@@ -7,7 +7,7 @@
 - ビルド出力: `public/vite-dev/`（開発）/ `public/vite/`（本番）
 - dev サーバ: `bin/vite dev`（`http://localhost:3036`、HMR あり）
 - 本番ビルド: `npm run build`
-- 事前描画（SSR）: `npm run prerender`（`app/frontend/ssr/ssr.tsx` を `tmp/vite-ssr/` にビルドし、`app/views/pages/_prerendered_top.html` を書き出す）
+- 事前描画（SSR）: `npm run prerender`（`app/frontend/ssr/ssr.tsx` を `tmp/vite-ssr/` にビルドし、`pages/index.ts` の全ページを `app/views/pages/_prerendered_<ページ名>.html` に書き出す）
 
 エイリアス:
 
@@ -22,14 +22,14 @@ CSS Modules の設定（`vite.config.ts`）:
 
 ## SSR（ビルド時の事前描画）
 
-トップページは本番ビルド時に Node 上で `renderToString` され、ブラウザで `hydrateRoot` される。開発・テスト環境では事前描画を使わず `createRoot` で描画するため、**SSR の問題は開発中には出ない**。
+各ページ（`pages/index.ts` の `PAGES`）は本番ビルド時に Node 上で `renderToString` され、ブラウザで `hydrateRoot` される。開発・テスト環境では事前描画を使わず `createRoot` で描画するため、**SSR の問題は開発中には出ない**。
 
 ### 守ること
 
 - 描画中（コンポーネント本体・フックの本体）で `window` / `document` / `navigator` / `localStorage` に触れない。`useEffect` かイベントハンドラの中で使う
 - ビルド時と閲覧時で変わる値（`new Date()`・`Math.random()`・UA 判定など）を描画に使わない。ハイドレーション不一致になる。事前描画では出さず、`useEffect` で描画後に入れる
 - `suppressHydrationWarning` で不一致を黙らせない（警告が消えるだけで、事前描画した古い値が残る）
-- `ssr/ssr.tsx` と `entrypoints/application.tsx` は同じツリー（`<StrictMode><TopPage /></StrictMode>`）を描画する
+- `ssr/ssr.tsx` と `entrypoints/application.tsx` は同じツリー（`<StrictMode><Page /></StrictMode>`。`Page` は `PAGES[ページ名]`）を描画する。どのページかは Rails のビューが `#root` の `data-page` で渡す
 
 ```tsx
 // NG: 年がビルド時の値で HTML に固定され、年をまたぐとハイドレーション不一致
@@ -60,6 +60,7 @@ app/frontend/
 ├── ssr/
 │   └── ssr.tsx                # ビルド時の事前描画用エントリ（vite_ruby の ssrEntrypoint 規約）
 ├── pages/
+│   ├── index.ts               # ページ名（types/pageType.ts の PageName）とページコンポーネントの対応 PAGES
 │   └── {ページ名}/
 │       └── page.tsx           # ページコンポーネント（default export）
 ├── components/
@@ -235,7 +236,7 @@ apiClient.interceptors.request.use((config) => {
 
 ### Rails と共有するデータ
 
-画面と Rails の両方で使うデータ（例: よくある質問。画面と FAQPage の構造化データで同じ文を使う）は、`constants/{名前}Data.json` に置く。React 側は `{名前}Constant.ts` で型を付けて export し、Rails 側は同じ JSON ファイルを読む（`PagesHelper::FAQ_DATA_PATH`）。文言を2か所に書かない。
+画面と Rails の両方で使うデータ（例: よくある質問。画面と FAQPage の構造化データで同じ文を使う。キーはページ名で、同じ質問を複数のページに置かない）は、`constants/{名前}Data.json` に置く。React 側は `{名前}Constant.ts` で型を付けて export し、Rails 側は同じ JSON ファイルを読む（`PagesHelper::FAQ_DATA_PATH`）。文言を2か所に書かない。
 
 ### アイコン
 
