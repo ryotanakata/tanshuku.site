@@ -55,3 +55,6 @@
 # Ignore schema.rb - use migrations instead
 /db/schema.rb
 
+
+# Prerendered React HTML (npm run prerender)
+/app/views/pages/_prerendered_*.html

@@ -40,6 +40,9 @@ RUN bundle exec bootsnap precompile app/ lib/
 # Vite アセットビルド（重要！）
 RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
 
+# トップページの事前描画（SSR 用バンドルを作り、app/views/pages/_prerendered_top.html を書き出す）
+RUN npm run prerender
+
 # 本番用イメージ
 FROM base
 
