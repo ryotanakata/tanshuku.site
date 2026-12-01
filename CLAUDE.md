@@ -30,6 +30,9 @@ bin/dev
 # フロントエンドビルド（本番）
 npm run build
 
+# トップページの事前描画（SSR 用ビルド → app/views/pages/_prerendered_top.html を生成）
+npm run prerender
+
 # テスト
 bundle exec rspec
 
@@ -67,7 +70,9 @@ app/
 ├── exceptions/                  # カスタム例外クラス
 ├── frontend/                    # React + TypeScript（Vite で管理）
 │   ├── entrypoints/
-│   │   └── application.tsx      # Vite エントリポイント（React マウント）
+│   │   └── application.tsx      # Vite エントリポイント（React マウント / ハイドレーション）
+│   ├── ssr/
+│   │   └── ssr.tsx              # ビルド時の事前描画用エントリ（renderToString）
 │   ├── components/              # React コンポーネント
 │   │   ├── Header/
 │   │   ├── Footer/
@@ -113,15 +118,24 @@ spec/                            # RSpec テスト
 ### レンダリングフロー
 
 Rails は SPA として動作する。`pages#index` が `application.html.erb` を返し、そこに React がマウントされる。
+本番ではトップページをビルド時に事前描画（SSR）し、`#root` に HTML を入れて返す（SEO のため。Node の常駐サーバーは使わない）。
 
 ```
+ビルド時（Dockerfile の npm run prerender）
+  → bin/vite build --ssr（app/frontend/ssr/ssr.tsx → tmp/vite-ssr/ssr.js）
+  → scripts/prerender.mjs が renderToString し app/views/pages/_prerendered_top.html を書き出す（.gitignore 対象）
+
 ブラウザ → GET /
   → PagesController#index
-    → app/views/layouts/application.html.erb
-      → <div id="root"> に Vite がバンドルした React をマウント
+    → app/views/layouts/application.html.erb（head に WebApplication の JSON-LD）
+      → app/views/pages/index.html.erb
+        → <div id="root"> に PagesHelper#prerendered_page("top") の HTML を入れる
+          （本番以外・事前描画が無いときは空のまま。ローカルの古い事前描画ファイルは使わない）
         → app/frontend/entrypoints/application.tsx
-          → <TopPage /> をレンダリング
+          → #root に HTML があれば hydrateRoot、空なら createRoot で <TopPage /> を描画
 ```
+
+robots.txt・sitemap.xml は `public/` の静的ファイル。ページを増やしたら sitemap.xml に追記する。
 
 ### URL 短縮フロー（フロントエンド → API）
 

@@ -39,6 +39,11 @@ User.where(email: email)
 | JSON レスポンス       | `render json:` の Rails 自動エスケープ     |
 | React `{ }` の展開   | JSX の自動エスケープ（`dangerouslySetInnerHTML` は禁止） |
 
+例外（エスケープせずに出してよいのは次の2経路だけ。どちらもユーザー入力を含まないこと。新たに `html_safe` を使う経路を足さない）:
+
+- 事前描画した HTML（`app/views/pages/_prerendered_*.html`）: `scripts/prerender.mjs` が書き出すビルド成果物だけを `PagesHelper#prerendered_page` で描画する（本番環境のみ）。リクエストごとの値を混ぜない
+- 構造化データ（JSON-LD）: 定数を `to_json` したものを `json_escape(...).html_safe` で `<script type="application/ld+json">` に入れる（`ApplicationHelper#web_application_json_ld_tag`）。`json_escape` を省かない
+
 ## URL バリデーション
 
 短縮対象 URL は以下を検証する：

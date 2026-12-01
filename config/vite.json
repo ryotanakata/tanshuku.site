@@ -1,7 +1,8 @@
 {
   "all": {
     "sourceCodeDir": "app/frontend",
-    "watchAdditionalPaths": []
+    "watchAdditionalPaths": [],
+    "ssrOutputDir": "tmp/vite-ssr"
   },
   "development": {
     "autoBuild": true,

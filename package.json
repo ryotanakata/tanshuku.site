@@ -25,6 +25,7 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prerender": "bin/vite build --ssr && node scripts/prerender.mjs"
   }
 }
