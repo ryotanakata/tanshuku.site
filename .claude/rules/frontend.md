@@ -7,6 +7,23 @@
 - ビルド出力: `public/vite-dev/`（開発）/ `public/vite/`（本番）
 - dev サーバ: `bin/vite dev`（`http://localhost:3036`、HMR あり）
 - 本番ビルド: `npm run build`
+- 事前描画（SSR）: `npm run prerender`（`app/frontend/ssr/ssr.tsx` を `tmp/vite-ssr/` にビルドし、`app/views/pages/_prerendered_top.html` を書き出す）
+
+### SSR（ビルド時の事前描画）の制約
+
+トップページはビルド時に Node 上で `renderToString` され、ブラウザで `hydrateRoot` される。コンポーネントは次を守る。
+
+- 描画中（コンポーネント本体・フックの本体）で `window` / `document` / `navigator` / `localStorage` に触れない。`useEffect` かイベントハンドラの中で使う
+- 描画結果がビルド時とブラウザで変わる値（`new Date()`・`Math.random()`・UA 判定など）を描画に使わない。必要なら定数にするか、`useEffect` で描画後に更新する（ハイドレーション不一致の原因になる）
+- `ssr/ssr.tsx` と `entrypoints/application.tsx` は同じツリー（`<StrictMode><TopPage /></StrictMode>`）を描画する
+
+```tsx
+// NG: ビルドした年が HTML に固定され、年をまたぐとハイドレーション不一致
+const year = new Date().getFullYear();
+
+// OK: 定数から取る（constants/siteConstant.ts）
+const year = COPYRIGHT_YEAR;
+```
 
 エイリアス:
 
@@ -28,7 +45,9 @@ CSS Modules の設定（`vite.config.ts`）:
 ```
 app/frontend/
 ├── entrypoints/
-│   └── application.tsx        # エントリポイント（#root に React をマウント）
+│   └── application.tsx        # エントリポイント（#root をハイドレーション。空なら createRoot）
+├── ssr/
+│   └── ssr.tsx                # ビルド時の事前描画用エントリ（vite_ruby の ssrEntrypoint 規約）
 ├── pages/
 │   └── {ページ名}/
 │       └── page.tsx           # ページコンポーネント（default export）
