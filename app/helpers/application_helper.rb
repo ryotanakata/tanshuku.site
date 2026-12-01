@@ -15,9 +15,13 @@ module ApplicationHelper
     offers: { "@type": "Offer", price: 0, priceCurrency: "JPY" }
   }.freeze
 
-  # 構造化データ（JSON-LD）の script タグ。中身は定数を JSON 化したものだけ（ユーザー入力を含まない）。
-  # json_escape で < > & をエスケープし、script 要素を途中で閉じられないようにする
   def web_application_json_ld_tag
-    tag.script(json_escape(WEB_APPLICATION_JSON_LD.to_json).html_safe, type: "application/ld+json")
+    json_ld_tag(WEB_APPLICATION_JSON_LD)
+  end
+
+  # 構造化データ（JSON-LD）の script タグ。渡すのは定数か、リポジトリに含まれるデータだけ（ユーザー入力を渡さない）。
+  # json_escape で < > & をエスケープし、script 要素を途中で閉じられないようにする
+  def json_ld_tag(data)
+    tag.script(json_escape(data.to_json).html_safe, type: "application/ld+json")
   end
 end

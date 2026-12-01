@@ -47,4 +47,24 @@ RSpec.describe PagesHelper, type: :helper do
       end
     end
   end
+
+  describe '#faq_page_json_ld_tag' do
+    let(:faqs) { JSON.parse(Rails.root.join('app/frontend/constants/faqData.json').read) }
+    let(:script) { Nokogiri::HTML.fragment(helper.faq_page_json_ld_tag).at_css('script[type="application/ld+json"]') }
+    let(:data) { JSON.parse(script.text) }
+
+    it 'outputs a FAQPage JSON-LD script tag' do
+      expect(data).to include('@context' => 'https://schema.org', '@type' => 'FAQPage')
+    end
+
+    it 'contains the same questions and answers as the FAQ shown on the page' do
+      expect(data['mainEntity'].map { |q| [ q['name'], q.dig('acceptedAnswer', 'text') ] })
+        .to eq(faqs.map { |faq| [ faq['question'], faq['answer'] ] })
+    end
+
+    it 'covers the required topics' do
+      questions = faqs.map { |faq| faq['question'] }.join("\n")
+      expect(questions).to include('無料', '登録', '有効期限', '海外', '短縮できない')
+    end
+  end
 end
