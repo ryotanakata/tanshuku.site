@@ -233,6 +233,14 @@ apiClient.interceptors.request.use((config) => {
 
 エンドポイント文字列は `app/frontend/constants/` に集約し、直書き禁止。
 
+### Rails と共有するデータ
+
+画面と Rails の両方で使うデータ（例: よくある質問。画面と FAQPage の構造化データで同じ文を使う）は、`constants/{名前}Data.json` に置く。React 側は `{名前}Constant.ts` で型を付けて export し、Rails 側は同じ JSON ファイルを読む（`PagesHelper::FAQ_DATA_PATH`）。文言を2か所に書かない。
+
+### アイコン
+
+アイコンフォント（Material Icons など）は使わない。`components/Icon/` のインライン SVG を使う（`fill="currentColor"`・`width`/`height` は `1em` で、色と大きさは親の `color`・`font-size` で決める。装飾なので `aria-hidden="true"`、意味はボタンの `aria-label` で伝える）。
+
 ### CSS Modules + SCSS
 
 コンポーネントのスタイルは `style.module.scss` を作成して CSS Modules で管理する。先頭で `@use "@/styles/Foundation" as *;` をインポートする。

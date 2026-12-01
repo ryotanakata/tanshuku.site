@@ -76,17 +76,19 @@ app/
 │   ├── components/              # React コンポーネント
 │   │   ├── Header/
 │   │   ├── Footer/
+│   │   ├── Icon/                # インライン SVG のアイコン（Material Icons Round と同じ形）
 │   │   └── Main/
 │   │       ├── index.tsx
 │   │       ├── style.module.scss
 │   │       ├── Form/
+│   │       ├── Guide/           # tanshukuとは・使い方・よくある質問
 │   │       └── Mv/
 │   ├── pages/                   # ページコンポーネント
 │   │   └── top/
 │   │       └── page.tsx
 │   ├── hooks/                   # カスタムフック
 │   ├── schemas/                 # Zod バリデーションスキーマ
-│   ├── constants/               # 定数
+│   ├── constants/               # 定数（faqData.json は Rails の FAQPage の JSON-LD と共有）
 │   ├── types/                   # TypeScript 型定義
 │   ├── utils/                   # 汎用ユーティリティ
 │   └── styles/                  # グローバル SCSS
@@ -131,6 +133,7 @@ Rails は SPA として動作する。`pages#index` が `application.html.erb` �
       → app/views/pages/index.html.erb
         → <div id="root"> に PagesHelper#prerendered_page("top") の HTML を入れる
           （本番以外・事前描画が無いときは空のまま。ローカルの古い事前描画ファイルは使わない）
+        → 末尾に FAQPage の JSON-LD（PagesHelper#faq_page_json_ld_tag。画面と同じ constants/faqData.json から作る）
         → app/frontend/entrypoints/application.tsx
           → #root に HTML があれば hydrateRoot、空なら createRoot で <TopPage /> を描画
 ```
