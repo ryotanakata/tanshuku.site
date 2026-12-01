@@ -21,7 +21,11 @@ Bundler.require(*Rails.groups)
 module TanshukuSite
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 8.0
+    config.load_defaults 8.1
+
+    # Active Storage は使っていない（ファイルのアップロードがない）ため、画像の変換を無効にする
+    # （有効のままだと image_processing gem が無いことを起動時に警告する）
+    config.active_storage.variant_processor = :disabled
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.

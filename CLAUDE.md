@@ -200,7 +200,7 @@ config.headers["X-CSRF-TOKEN"] = token;
 
 ## 技術スタック
 
-- Ruby 3.x / Rails 8.0
+- Ruby 3.4 / Rails 8.1
 - PostgreSQL 15（Docker）
 - React 19 + TypeScript
 - Vite 7（vite_rails gem で統合）
