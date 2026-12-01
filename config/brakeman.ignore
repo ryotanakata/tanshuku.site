@@ -3,15 +3,15 @@
     {
       "warning_type": "Unmaintained Dependency",
       "warning_code": 122,
-      "fingerprint": "21ab0fe00fdd5899ffc405cff75aadb91b805ee996a614f7e27b08a287e9062d",
+      "fingerprint": "d84924377155b41e094acae7404ec2e521629d86f97b0ff628e3d1b263f8101c",
       "check_name": "EOLRails",
-      "message": "Support for Rails 8.0.3 ends on 2026-11-07",
+      "message": "Support for Rails 8.0.3 ended on 2026-11-07",
       "file": "Gemfile.lock",
-      "line": 210,
+      "line": 204,
       "link": "https://brakemanscanner.org/docs/warning_types/unmaintained_dependency/",
-      "note": "既知のリスクとして許容。Rails 8.0.3のEOL接近を理由にCIを赤くし続けない。Railsアップグレードは別タスクで対応する"
+      "note": "期限付きで許容（Rails 8.0.3 は 2026-11-07 にサポート終了）。CI を赤くし続けないための一時的な除外で、TNSK-10（Rails 8.1 系への更新）でこの登録を削除する"
     }
   ],
-  "updated": "2026-09-19 08:00:00 +0000",
-  "brakeman_version": "8.0.6"
+  "updated": "2026-12-01 13:00:00 +0000",
+  "brakeman_version": "8.1.1"
 }
