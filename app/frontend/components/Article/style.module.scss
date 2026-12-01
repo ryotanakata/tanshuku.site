@@ -1,0 +1,74 @@
+@use "@/styles/Foundation" as *;
+
+.article {
+  display: block;
+  color: var(--t-color-secondary-default);
+  > div {
+    width: min(88%, 640px);
+    margin-inline: auto;
+    padding-block: 50px 20px;
+  }
+  .logo {
+    display: block;
+    width: min(45%, 180px);
+    svg {
+      fill: var(--t-color-primary-default);
+    }
+  }
+  h1 {
+    font-size: clamp-calc-vw(20px, 375, 768, 26px);
+    font-weight: bold;
+    color: var(--t-color-primary-default);
+    line-height: 1.5;
+    margin-block: 40px 20px;
+  }
+  section {
+    margin-block-start: 45px;
+  }
+  h2 {
+    font-size: clamp-calc-vw(16px, 375, 768, 18px);
+    font-weight: bold;
+    color: var(--t-color-primary-default);
+    line-height: 1.5;
+    padding-block-end: 10px;
+    margin-block-end: 20px;
+    border-block-end: 2px solid var(--t-color-fourth-default);
+  }
+  p,
+  li {
+    font-size: clamp-calc-vw(13px, 375, 768, 14px);
+    line-height: 1.8;
+  }
+  p + p {
+    margin-block-start: 12px;
+  }
+  ol,
+  ul {
+    padding-inline-start: 1.5em;
+    li + li {
+      margin-block-start: 8px;
+    }
+  }
+  ol {
+    list-style: decimal;
+  }
+  ul {
+    list-style: disc;
+  }
+  .cta {
+    margin-block-start: 60px;
+    text-align: center;
+    a {
+      display: inline-block;
+      font-size: clamp-calc-vw(12px, 375, 768, 14px);
+      color: var(--t-color-white-default);
+      background-color: var(--t-color-primary-default);
+      padding-block: 10px;
+      padding-inline: 50px;
+      border-radius: 10px;
+      @include hover {
+        opacity: 0.8;
+      }
+    }
+  }
+}

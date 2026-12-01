@@ -1,9 +1,10 @@
 import { FAQS } from "@/constants/faqConstant";
-import { HOW_TO_STEPS } from "@/constants/guideConstant";
+import { GUIDE_LINKS, HOW_TO_STEPS } from "@/constants/guideConstant";
+import { Faq } from "@/components/Faq";
 import styles from "@/components/Main/Guide/style.module.scss";
 
 /**
- * フォームの下に置く「tanshukuとは・使い方・よくある質問」。
+ * フォームの下に置く「tanshukuとは・使い方・よくある質問・詳しい説明へのリンク」。
  * 事前描画の HTML に含め、検索エンジンにサービスの内容を伝える
  */
 const Guide = () => (
@@ -24,12 +25,17 @@ const Guide = () => (
     </section>
     <section aria-labelledby="guide-faq">
       <h2 id="guide-faq">よくある質問</h2>
-      {FAQS.map((faq) => (
-        <div key={faq.question} className={styles.faq}>
-          <h3>{faq.question}</h3>
-          <p>{faq.answer}</p>
-        </div>
-      ))}
+      <Faq faqs={FAQS.top} />
+    </section>
+    <section aria-labelledby="guide-more">
+      <h2 id="guide-more">くわしく知る</h2>
+      <ul>
+        {GUIDE_LINKS.map((link) => (
+          <li key={link.href}>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
     </section>
   </div>
 );

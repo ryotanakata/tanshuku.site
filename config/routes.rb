@@ -1,6 +1,10 @@
 Rails.application.routes.draw do
   root "pages#index"
 
+  # 下層ページ（React を事前描画して返す。短縮コードは大文字と数字の6文字なので、小文字のパスとは衝突しない）
+  get "safety", to: "pages#safety", as: :safety
+  get "guide/qr", to: "pages#guide_qr", as: :guide_qr
+
   # API routes for URL shortening
   namespace :api do
     get "urls/test", to: "urls#test"

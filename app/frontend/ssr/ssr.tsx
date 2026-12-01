@@ -1,16 +1,19 @@
-import TopPage from "@/pages/top/page";
+import { PAGES, PAGE_NAMES } from "@/pages";
 import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
+import type { PageName } from "@/types/pageType";
 
 /**
- * トップページを HTML 文字列に描画する（ビルド時の事前描画用。scripts/prerender.mjs から呼ぶ）
+ * ページを HTML 文字列に描画する（ビルド時の事前描画用。scripts/prerender.mjs から全ページ分呼ぶ）
  * entrypoints/application.tsx と同じツリーを描画し、ブラウザ側の hydrateRoot と一致させる
  */
-const render = () =>
-  renderToString(
+const render = (pageName: PageName) => {
+  const Page = PAGES[pageName];
+  return renderToString(
     <StrictMode>
-      <TopPage />
+      <Page />
     </StrictMode>
   );
+};
 
-export { render };
+export { PAGE_NAMES, render };

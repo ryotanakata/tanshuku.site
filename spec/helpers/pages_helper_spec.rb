@@ -49,22 +49,34 @@ RSpec.describe PagesHelper, type: :helper do
   end
 
   describe '#faq_page_json_ld_tag' do
-    let(:faqs) { JSON.parse(Rails.root.join('app/frontend/constants/faqData.json').read) }
-    let(:script) { Nokogiri::HTML.fragment(helper.faq_page_json_ld_tag).at_css('script[type="application/ld+json"]') }
-    let(:data) { JSON.parse(script.text) }
+    let(:faq_data) { JSON.parse(Rails.root.join('app/frontend/constants/faqData.json').read) }
 
-    it 'outputs a FAQPage JSON-LD script tag' do
-      expect(data).to include('@context' => 'https://schema.org', '@type' => 'FAQPage')
+    def json_ld_for(page)
+      script = Nokogiri::HTML.fragment(helper.faq_page_json_ld_tag(page)).at_css('script[type="application/ld+json"]')
+      JSON.parse(script.text)
     end
 
-    it 'contains the same questions and answers as the FAQ shown on the page' do
-      expect(data['mainEntity'].map { |q| [ q['name'], q.dig('acceptedAnswer', 'text') ] })
-        .to eq(faqs.map { |faq| [ faq['question'], faq['answer'] ] })
+    %w[top safety guide_qr].each do |page|
+      it "outputs the FAQPage of #{page} with the same questions and answers as the page" do
+        data = json_ld_for(page)
+        expect(data).to include('@context' => 'https://schema.org', '@type' => 'FAQPage')
+        expect(data['mainEntity'].map { |q| [ q['name'], q.dig('acceptedAnswer', 'text') ] })
+          .to eq(faq_data.fetch(page).map { |faq| [ faq['question'], faq['answer'] ] })
+      end
     end
 
-    it 'covers the required topics' do
-      questions = faqs.map { |faq| faq['question'] }.join("\n")
+    it 'covers the required topics on the top page' do
+      questions = faq_data.fetch('top').map { |faq| faq['question'] }.join("\n")
       expect(questions).to include('無料', '登録', '有効期限', '海外', '短縮できない')
+    end
+
+    it 'does not mark up the same question on more than one page' do
+      questions = faq_data.values.flatten.map { |faq| faq['question'] }
+      expect(questions).to eq(questions.uniq)
+    end
+
+    it 'raises for an unknown page' do
+      expect { helper.faq_page_json_ld_tag('unknown') }.to raise_error(KeyError)
     end
   end
 end

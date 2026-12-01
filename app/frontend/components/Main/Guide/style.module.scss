@@ -31,16 +31,17 @@
       margin-block-start: 8px;
     }
   }
-  .faq {
-    & + .faq {
-      margin-block-start: 25px;
-    }
-    h3 {
-      font-size: clamp-calc-vw(14px, 375, 768, 15px);
-      font-weight: bold;
+  ul {
+    display: grid;
+    gap: 10px;
+    a {
+      font-size: clamp-calc-vw(13px, 375, 768, 14px);
       color: var(--t-color-primary-default);
-      line-height: 1.6;
-      margin-block-end: 6px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      @include hover {
+        text-decoration: none;
+      }
     }
   }
 }
