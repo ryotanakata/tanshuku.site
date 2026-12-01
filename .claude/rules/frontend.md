@@ -14,15 +14,19 @@
 トップページはビルド時に Node 上で `renderToString` され、ブラウザで `hydrateRoot` される。コンポーネントは次を守る。
 
 - 描画中（コンポーネント本体・フックの本体）で `window` / `document` / `navigator` / `localStorage` に触れない。`useEffect` かイベントハンドラの中で使う
-- 描画結果がビルド時とブラウザで変わる値（`new Date()`・`Math.random()`・UA 判定など）を描画に使わない。必要なら定数にするか、`useEffect` で描画後に更新する（ハイドレーション不一致の原因になる）
+- 描画結果がビルド時とブラウザで変わる値（`new Date()`・`Math.random()`・UA 判定など）を描画に使わない。事前描画では出さず（または固定の初期値で描画し）、ブラウザでの値は `useEffect` で描画後に入れる（ハイドレーション不一致の原因になる）
+- `suppressHydrationWarning` で不一致を黙らせない（警告が消えるだけで、サーバーの古い値が残る）
 - `ssr/ssr.tsx` と `entrypoints/application.tsx` は同じツリー（`<StrictMode><TopPage /></StrictMode>`）を描画する
 
 ```tsx
 // NG: ビルドした年が HTML に固定され、年をまたぐとハイドレーション不一致
 const year = new Date().getFullYear();
 
-// OK: 定数から取る（constants/siteConstant.ts）
-const year = COPYRIGHT_YEAR;
+// OK: 事前描画では出さず、描画後にブラウザの年を入れる
+const [year, setYear] = useState<number | null>(null);
+useEffect(() => {
+  setYear(new Date().getFullYear());
+}, []);
 ```
 
 エイリアス:
