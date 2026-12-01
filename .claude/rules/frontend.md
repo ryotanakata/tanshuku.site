@@ -9,26 +9,6 @@
 - 本番ビルド: `npm run build`
 - 事前描画（SSR）: `npm run prerender`（`app/frontend/ssr/ssr.tsx` を `tmp/vite-ssr/` にビルドし、`app/views/pages/_prerendered_top.html` を書き出す）
 
-### SSR（ビルド時の事前描画）の制約
-
-トップページはビルド時に Node 上で `renderToString` され、ブラウザで `hydrateRoot` される。コンポーネントは次を守る。
-
-- 描画中（コンポーネント本体・フックの本体）で `window` / `document` / `navigator` / `localStorage` に触れない。`useEffect` かイベントハンドラの中で使う
-- 描画結果がビルド時とブラウザで変わる値（`new Date()`・`Math.random()`・UA 判定など）を描画に使わない。事前描画では出さず（または固定の初期値で描画し）、ブラウザでの値は `useEffect` で描画後に入れる（ハイドレーション不一致の原因になる）
-- `suppressHydrationWarning` で不一致を黙らせない（警告が消えるだけで、サーバーの古い値が残る）
-- `ssr/ssr.tsx` と `entrypoints/application.tsx` は同じツリー（`<StrictMode><TopPage /></StrictMode>`）を描画する
-
-```tsx
-// NG: ビルドした年が HTML に固定され、年をまたぐとハイドレーション不一致
-const year = new Date().getFullYear();
-
-// OK: 事前描画では出さず、描画後にブラウザの年を入れる
-const [year, setYear] = useState<number | null>(null);
-useEffect(() => {
-  setYear(new Date().getFullYear());
-}, []);
-```
-
 エイリアス:
 
 | エイリアス | 解決先                    |
@@ -39,6 +19,33 @@ CSS Modules の設定（`vite.config.ts`）:
 
 - `localsConvention: "camelCase"` — クラス名は camelCase でアクセス
 - `generateScopedName: "style_[local]__[hash:base64:5]"` — スコープ付きクラス名
+
+## SSR（ビルド時の事前描画）
+
+トップページは本番ビルド時に Node 上で `renderToString` され、ブラウザで `hydrateRoot` される。開発・テスト環境では事前描画を使わず `createRoot` で描画するため、**SSR の問題は開発中には出ない**。
+
+### 守ること
+
+- 描画中（コンポーネント本体・フックの本体）で `window` / `document` / `navigator` / `localStorage` に触れない。`useEffect` かイベントハンドラの中で使う
+- ビルド時と閲覧時で変わる値（`new Date()`・`Math.random()`・UA 判定など）を描画に使わない。ハイドレーション不一致になる。事前描画では出さず、`useEffect` で描画後に入れる
+- `suppressHydrationWarning` で不一致を黙らせない（警告が消えるだけで、事前描画した古い値が残る）
+- `ssr/ssr.tsx` と `entrypoints/application.tsx` は同じツリー（`<StrictMode><TopPage /></StrictMode>`）を描画する
+
+```tsx
+// NG: 年がビルド時の値で HTML に固定され、年をまたぐとハイドレーション不一致
+const year = new Date().getFullYear();
+
+// OK: Footer/hooks.tsx（state と副作用はローカルフックに書く）
+// 事前描画では出さず（null は何も描画されない）、描画後にブラウザの年を入れる
+const [year, setYear] = useState<number | null>(null);
+useEffect(() => {
+  setYear(new Date().getFullYear());
+}, []);
+```
+
+### 確認方法
+
+コンポーネントを変えたら、本番と同じ条件で描画して確かめる（`RAILS_ENV=production` で `bin/rails assets:precompile` → `npm run prerender` → `bin/rails server`。`assets:precompile` には `SECRET_KEY_BASE_DUMMY=1`、`server` には `SECRET_KEY_BASE` と `DATABASE_URL` が要る。値はコマンドの前に付けて一時的に渡し、`.env` などに書いてコミットしない）。ブラウザのコンソールにハイドレーションのエラー（本番ビルドでは `Minified React error #418` など）が出ないこと。
 
 ## React（TypeScript）
 
