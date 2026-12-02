@@ -42,7 +42,7 @@ const Guide = () => (
     </details>
     <details>
       <summary>
-        <h2>くわしく知る</h2>
+        <h2>詳しく知る</h2>
       </summary>
       <div>
         <ul>
