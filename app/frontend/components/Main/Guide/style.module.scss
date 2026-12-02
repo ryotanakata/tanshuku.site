@@ -11,35 +11,15 @@
     & + details {
       margin-block-start: 10px;
     }
-    // 開いているときは矢印を上向きにする
-    &[open] > summary::after {
-      transform: rotate(-135deg);
-      translate: 0 3px;
-    }
   }
   summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
     padding-block: 14px;
     cursor: pointer;
     list-style: none;
     border-radius: 4px;
-    // ブラウザ標準の三角マークを隠し、右端の矢印で開閉を示す
+    // 開閉のアイコンは出さない（ブラウザ標準の三角マークも隠す）
     &::-webkit-details-marker {
       display: none;
-    }
-    &::after {
-      content: "";
-      flex-shrink: 0;
-      width: 8px;
-      height: 8px;
-      border-inline-end: 2px solid var(--t-color-primary-default);
-      border-block-end: 2px solid var(--t-color-primary-default);
-      transform: rotate(45deg);
-      translate: 0 -3px;
-      transition: transform 0.2s;
     }
     &:focus-visible {
       outline: 2px solid var(--t-color-primary-default);
@@ -82,11 +62,6 @@
       @include hover {
         text-decoration: none;
       }
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    summary::after {
-      transition: none;
     }
   }
 }
