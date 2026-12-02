@@ -1,5 +1,6 @@
 import GuideQrPage from "@/pages/guideQr/page";
 import SafetyPage from "@/pages/safety/page";
+import TermsPage from "@/pages/terms/page";
 import TopPage from "@/pages/top/page";
 import type { PageName } from "@/types/pageType";
 
@@ -11,6 +12,7 @@ const PAGES: Record<PageName, () => React.JSX.Element> = {
   top: TopPage,
   safety: SafetyPage,
   guide_qr: GuideQrPage,
+  terms: TermsPage,
 };
 
 const PAGE_NAMES = Object.keys(PAGES) as PageName[];

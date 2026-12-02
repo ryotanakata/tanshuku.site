@@ -7,4 +7,7 @@ class PagesController < ApplicationController
 
   def guide_qr
   end
+
+  def terms
+  end
 end

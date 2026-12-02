@@ -4,4 +4,7 @@ type Faq = {
   answer: string;
 };
 
-export type { Faq };
+/** よくある質問を置くページ（利用規約のページには置かない） */
+type FaqPageName = "top" | "safety" | "guide_qr";
+
+export type { Faq, FaqPageName };

@@ -20,6 +20,11 @@ module PagesHelper
       title: "QRコードに入れるURLを短くする方法｜tanshuku",
       description: "長いURLをそのままQRコードにすると模様が細かくなり、読み取りにくくなることがあります。tanshukuで短縮したURLをQRコードに使う手順と、印刷物に使うときの注意点を紹介します。",
       url: "#{SITE_URL}/guide/qr"
+    },
+    "terms" => {
+      title: "利用規約｜国産URL短縮サービス tanshuku",
+      description: "国産URL短縮サービスtanshukuの利用規約です。禁止事項、短縮URLの有効期限、記録する情報、免責事項などを定めています。",
+      url: "#{SITE_URL}/terms"
     }
   }.freeze
 

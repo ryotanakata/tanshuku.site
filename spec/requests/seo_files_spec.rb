@@ -17,11 +17,11 @@ RSpec.describe 'SEO files', type: :request do
   describe 'GET /sitemap.xml' do
     before { get '/sitemap.xml' }
 
-    it 'returns a valid sitemap that contains the top and guide pages' do
+    it 'returns a valid sitemap that contains the top, guide and terms pages' do
       expect(response).to have_http_status(:ok)
       doc = Nokogiri::XML(response.body) { |config| config.strict }
       locs = doc.xpath('//xmlns:url/xmlns:loc').map(&:text)
-      expect(locs).to eq([ 'https://tanshuku.site/', 'https://tanshuku.site/safety', 'https://tanshuku.site/guide/qr' ])
+      expect(locs).to eq([ 'https://tanshuku.site/', 'https://tanshuku.site/safety', 'https://tanshuku.site/guide/qr', 'https://tanshuku.site/terms' ])
     end
   end
 end

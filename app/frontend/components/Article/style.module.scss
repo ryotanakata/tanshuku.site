@@ -42,6 +42,20 @@
   p + p {
     margin-block-start: 12px;
   }
+  p a {
+    color: var(--t-color-primary-default);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    @include hover {
+      text-decoration: none;
+    }
+  }
+  h3 {
+    font-size: clamp-calc-vw(14px, 375, 768, 15px);
+    font-weight: bold;
+    color: var(--t-color-primary-default);
+    margin-block: 18px 8px;
+  }
   ol,
   ul {
     padding-inline-start: 1.5em;
@@ -66,6 +80,7 @@
       padding-block: 10px;
       padding-inline: 50px;
       border-radius: 10px;
+      text-decoration: none;
       @include hover {
         opacity: 0.8;
       }

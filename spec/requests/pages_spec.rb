@@ -37,4 +37,23 @@ RSpec.describe 'Pages', type: :request do
       end
     end
   end
+
+  describe 'GET /terms' do
+    let(:url) { 'https://tanshuku.site/terms' }
+
+    before { get '/terms' }
+
+    it 'returns 200 with its own title, canonical and OGP url' do
+      expect(response).to have_http_status(:ok)
+      expect(document.at_css('#root')['data-page']).to eq('terms')
+      expect(document.at_css('title').text).to eq('利用規約｜国産URL短縮サービス tanshuku')
+      expect(document.at_css('link[rel="canonical"]')['href']).to eq(url)
+      expect(document.at_css('meta[property="og:url"]')['content']).to eq(url)
+    end
+
+    it 'does not output a FAQPage' do
+      types = document.css('script[type="application/ld+json"]').map { |s| JSON.parse(s.text)['@type'] }
+      expect(types).not_to include('FAQPage')
+    end
+  end
 end

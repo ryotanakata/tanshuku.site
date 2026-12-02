@@ -34,7 +34,9 @@ export default function SafetyPage() {
         <section aria-labelledby="safety-terms">
           <h2 id="safety-terms">有害なリンクは削除します</h2>
           <p>
-            違法なサイト、フィッシングサイト、マルウェアを配布するサイトなどへのリンクは、利用規約で禁止しています。見つけた場合は、予告なく短縮URLを削除または無効にすることがあります。
+            違法なサイト、フィッシングサイト、マルウェアを配布するサイトなどへのリンクは、
+            <a href="/terms">利用規約</a>
+            で禁止しています。見つけた場合は、予告なく短縮URLを削除または無効にすることがあります。
           </p>
         </section>
         <section aria-labelledby="safety-open">
