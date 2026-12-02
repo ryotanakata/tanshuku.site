@@ -5,4 +5,10 @@ const HOW_TO_STEPS = [
   "表示された短縮URLをコピーボタンでコピーして、SNSやメッセージで共有します。",
 ] as const;
 
-export { HOW_TO_STEPS };
+/** トップから下層ページへのリンク（パスは config/routes.rb と public/sitemap.xml に合わせる） */
+const GUIDE_LINKS = [
+  { href: "/safety", label: "tanshukuの安全への取り組み" },
+  { href: "/guide/qr", label: "QRコードに入れるURLを短くする方法" },
+] as const;
+
+export { GUIDE_LINKS, HOW_TO_STEPS };

@@ -41,7 +41,7 @@ User.where(email: email)
 
 例外（エスケープせずに出してよいのは次の2経路だけ。どちらもユーザー入力を含まないこと。新たに `html_safe` を使う経路を足さない）:
 
-- 事前描画した HTML（`app/views/pages/_prerendered_*.html`）: `scripts/prerender.mjs` が書き出すビルド成果物だけを `PagesHelper#prerendered_page` で描画する（本番環境のみ）。リクエストごとの値を混ぜない
+- 事前描画した HTML（`app/views/pages/_prerendered_*.html`）: `scripts/prerender.mjs` が書き出すビルド成果物だけを `PagesHelper#prerendered_page` で描画する（本番環境のみ）。リクエストごとの値を混ぜない。ページ名はビューに書いたリテラルだけを渡す（`params` から組み立てない）
 - 構造化データ（JSON-LD）: 定数かリポジトリに含まれるデータ（`faqData.json` など）だけを `ApplicationHelper#json_ld_tag` で `<script type="application/ld+json">` に入れる（中で `json_escape(...).html_safe`）。`json_escape` を省かない。`json_ld_tag` を経由せずに JSON-LD を書かない
 
 ## URL バリデーション
@@ -61,7 +61,7 @@ User.where(email: email)
 
 ## レートリミット
 
-`rack-attack` で設定（`config/initializers/rack_attack.rb`）。POST /api/urls には特に厳しいレートリミットを設けている。新しいエンドポイントを追加したら rack-attack の設定も更新する。
+`rack-attack` で設定（`config/initializers/rack_attack.rb`）。POST /api/urls には特に厳しいレートリミットを設けている。新しいエンドポイントを追加したら rack-attack の設定も更新する。ただし、入力を受け付けない静的な HTML のページ（トップ・`/safety`・`/guide/qr`・`/terms` のような `PagesController` の GET）は対象外とする。
 
 ## 機密情報の管理
 

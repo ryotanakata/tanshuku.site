@@ -4,14 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#04345a">
-    <title>tanshuku - シンプルな国産URL短縮サービス</title>
-    <meta name="description" content="「tanshuku」は2025年8月にリリースされた国産のURL短縮サービス。シンプルで使いやすく、日本国内で安心してご利用いただけます。">
-    <link rel="canonical" href="https://tanshuku.site">
+    <% meta = page_meta %>
+    <title><%= meta[:title] %></title>
+    <meta name="description" content="<%= meta[:description] %>">
+    <link rel="canonical" href="<%= meta[:url] %>">
     <meta name="robots" content="index, follow">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="tanshuku - シンプルな国産URL短縮サービス">
-    <meta property="og:description" content="「tanshuku」は2025年8月にリリースされた国産のURL短縮サービス。シンプルで使いやすく、日本国内で安心してご利用いただけます。">
-    <meta property="og:url" content="https://tanshuku.site">
+    <meta property="og:title" content="<%= meta[:title] %>">
+    <meta property="og:description" content="<%= meta[:description] %>">
+    <meta property="og:url" content="<%= meta[:url] %>">
     <meta property="og:site_name" content="tanshuku - シンプルな国産URL短縮サービス">
     <meta property="og:locale" content="ja_JP">
     <meta property="og:image" content="https://tanshuku.site/opengraph-image.png?v=20250816">
@@ -19,8 +20,8 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="tanshuku - シンプルな国産URL短縮サービス">
-    <meta name="twitter:description" content="「tanshuku」は2025年8月にリリースされた国産のURL短縮サービス。シンプルで使いやすく、日本国内で安心してご利用いただけます。">
+    <meta name="twitter:title" content="<%= meta[:title] %>">
+    <meta name="twitter:description" content="<%= meta[:description] %>">
     <meta name="twitter:image" content="https://tanshuku.site/opengraph-image.png?v=20250816">
     <meta name="twitter:image:type" content="image/png">
     <meta name="twitter:image:width" content="1200">

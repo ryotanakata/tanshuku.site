@@ -30,7 +30,7 @@ bin/dev
 # フロントエンドビルド（本番）
 npm run build
 
-# トップページの事前描画（SSR 用ビルド → app/views/pages/_prerendered_top.html を生成）
+# 全ページの事前描画（SSR 用ビルド → app/views/pages/_prerendered_<ページ名>.html を生成）
 npm run prerender
 
 # テスト
@@ -49,7 +49,7 @@ npx prettier --write "app/frontend/**/*.{ts,tsx,scss}"
 app/
 ├── controllers/                 # プレゼンテーション層（薄い Controller）
 │   ├── application_controller.rb
-│   ├── pages_controller.rb      # ルートページ（React マウント先）
+│   ├── pages_controller.rb      # トップ・下層ページ（/safety・/guide/qr・/terms。React マウント先）
 │   ├── redirects_controller.rb  # 短縮 URL リダイレクト
 │   └── api/
 │       ├── base_controller.rb   # API 共通基底クラス
@@ -76,7 +76,10 @@ app/
 │   ├── components/              # React コンポーネント
 │   │   ├── Header/
 │   │   ├── Footer/
+│   │   ├── Article/             # 下層ページの枠（ロゴ・h1・本文・トップへの誘導）
+│   │   ├── Faq/                 # よくある質問の一覧（トップと下層ページで共通）
 │   │   ├── Icon/                # インライン SVG のアイコン（Material Icons Round と同じ形）
+│   │   ├── Logo/                # tanshuku のロゴ
 │   │   └── Main/
 │   │       ├── index.tsx
 │   │       ├── style.module.scss
@@ -84,8 +87,11 @@ app/
 │   │       ├── Guide/           # tanshukuとは・使い方・よくある質問
 │   │       └── Mv/
 │   ├── pages/                   # ページコンポーネント
-│   │   └── top/
-│   │       └── page.tsx
+│   │   ├── index.ts             # ページ名とコンポーネントの対応（PAGES）
+│   │   ├── top/page.tsx
+│   │   ├── safety/page.tsx      # 安全への取り組み（/safety）
+│   │   ├── guideQr/page.tsx     # QRコードに入れるURLを短くする方法（/guide/qr）
+│   │   └── terms/page.tsx       # 利用規約（/terms。文言は constants/termsConstant.ts）
 │   ├── hooks/                   # カスタムフック
 │   ├── schemas/                 # Zod バリデーションスキーマ
 │   ├── constants/               # 定数（faqData.json は Rails の FAQPage の JSON-LD と共有）
@@ -99,7 +105,10 @@ app/
     ├── layouts/
     │   └── application.html.erb # <div id="root"> を持つシングルページ
     └── pages/
-        └── index.html.erb       # React マウント先（ほぼ空）
+        ├── index.html.erb       # React マウント先（#root の data-page でページを選ぶ）
+        ├── safety.html.erb
+        ├── guide_qr.html.erb
+        └── terms.html.erb       # よくある質問が無いので FAQPage は出さない
 
 config/
 ├── routes.rb                    # ルーティング定義
@@ -120,25 +129,28 @@ spec/                            # RSpec テスト
 ### レンダリングフロー
 
 Rails は SPA として動作する。`pages#index` が `application.html.erb` を返し、そこに React がマウントされる。
-本番ではトップページをビルド時に事前描画（SSR）し、`#root` に HTML を入れて返す（SEO のため。Node の常駐サーバーは使わない）。
+本番では各ページ（トップ・`/safety`・`/guide/qr`・`/terms`）をビルド時に事前描画（SSR）し、`#root` に HTML を入れて返す（SEO のため。Node の常駐サーバーは使わない）。
 
 ```
 ビルド時（Dockerfile の npm run prerender）
   → bin/vite build --ssr（app/frontend/ssr/ssr.tsx → tmp/vite-ssr/ssr.js）
-  → scripts/prerender.mjs が renderToString し app/views/pages/_prerendered_top.html を書き出す（.gitignore 対象）
+  → scripts/prerender.mjs が全ページを renderToString し app/views/pages/_prerendered_<ページ名>.html を書き出す（.gitignore 対象）
 
-ブラウザ → GET /
-  → PagesController#index
-    → app/views/layouts/application.html.erb（head に WebApplication の JSON-LD）
-      → app/views/pages/index.html.erb
-        → <div id="root"> に PagesHelper#prerendered_page("top") の HTML を入れる
+ブラウザ → GET /（/safety・/guide/qr・/terms も同じ流れ）
+  → PagesController#index（#safety・#guide_qr・#terms）
+    → app/views/layouts/application.html.erb
+      （head の title・description・canonical・OGP は PagesHelper#page_meta。WebApplication の JSON-LD）
+      → app/views/pages/index.html.erb（safety.html.erb・guide_qr.html.erb・terms.html.erb）
+        → <div id="root" data-page="top"> に PagesHelper#prerendered_page("top") の HTML を入れる
           （本番以外・事前描画が無いときは空のまま。ローカルの古い事前描画ファイルは使わない）
-        → 末尾に FAQPage の JSON-LD（PagesHelper#faq_page_json_ld_tag。画面と同じ constants/faqData.json から作る）
+        → 末尾にそのページの FAQPage の JSON-LD（PagesHelper#faq_page_json_ld_tag("top")。画面と同じ constants/faqData.json から作る）
         → app/frontend/entrypoints/application.tsx
-          → #root に HTML があれば hydrateRoot、空なら createRoot で <TopPage /> を描画
+          → data-page のページを pages/index.ts の PAGES から選び、#root に HTML があれば hydrateRoot、空なら createRoot で描画
 ```
 
-robots.txt・sitemap.xml は `public/` の静的ファイル。ページを増やしたら sitemap.xml に追記する。
+robots.txt・sitemap.xml は `public/` の静的ファイル。
+
+**ページを増やすとき**: `config/routes.rb`（小文字のパス。短縮コードの `/[A-Z0-9]{6}` と衝突させない）・`PagesController` のアクション・`app/views/pages/<アクション名>.html.erb`（`data-page` と `prerendered_page`・`faq_page_json_ld_tag` にページ名のリテラル）・`PagesHelper::PAGE_META`・`app/frontend/types/pageType.ts` と `pages/index.ts`・`faqData.json` のキー（よくある質問を置く場合。`types/faqType.ts` の `FaqPageName` にも足す）・`public/sitemap.xml` をそろえて足す。
 
 ### URL 短縮フロー（フロントエンド → API）
 
@@ -210,7 +222,6 @@ config.headers["X-CSRF-TOKEN"] = token;
 - SCSS（Sass）+ CSS Modules
 - React Hook Form 7 + Zod 4（フォームバリデーション）
 - Axios（API クライアント）
-- GSAP 3（アニメーション）
 - RSpec 8（テスト）
 - Brakeman（セキュリティ静的解析）
 - Prettier 3（JS / TS / SCSS フォーマット）
