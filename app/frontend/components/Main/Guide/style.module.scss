@@ -1,0 +1,46 @@
+@use "@/styles/Foundation" as *;
+
+.guide {
+  padding-block: 80px 20px;
+  color: var(--t-color-secondary-default);
+  @include media-size() {
+    padding-block-start: 100px;
+  }
+  section {
+    & + section {
+      margin-block-start: 50px;
+    }
+  }
+  h2 {
+    font-size: clamp-calc-vw(16px, 375, 768, 18px);
+    font-weight: bold;
+    color: var(--t-color-primary-default);
+    padding-block-end: 10px;
+    margin-block-end: 20px;
+    border-block-end: 2px solid var(--t-color-fourth-default);
+  }
+  p,
+  li {
+    font-size: clamp-calc-vw(13px, 375, 768, 14px);
+    line-height: 1.8;
+  }
+  ol {
+    padding-inline-start: 1.5em;
+    list-style: decimal;
+    li + li {
+      margin-block-start: 8px;
+    }
+  }
+  .faq {
+    & + .faq {
+      margin-block-start: 25px;
+    }
+    h3 {
+      font-size: clamp-calc-vw(14px, 375, 768, 15px);
+      font-weight: bold;
+      color: var(--t-color-primary-default);
+      line-height: 1.6;
+      margin-block-end: 6px;
+    }
+  }
+}
