@@ -61,7 +61,7 @@ User.where(email: email)
 
 ## レートリミット
 
-`rack-attack` で設定（`config/initializers/rack_attack.rb`）。POST /api/urls には特に厳しいレートリミットを設けている。新しいエンドポイントを追加したら rack-attack の設定も更新する。
+`rack-attack` で設定（`config/initializers/rack_attack.rb`）。POST /api/urls には特に厳しいレートリミットを設けている。新しいエンドポイントを追加したら rack-attack の設定も更新する。ただし、入力を受け付けない静的な HTML のページ（トップ・`/safety`・`/guide/qr`・`/terms` のような `PagesController` の GET）は対象外とする。
 
 ## 機密情報の管理
 

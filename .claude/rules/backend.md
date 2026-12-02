@@ -366,7 +366,7 @@ end
 | `api/urls/ip/hour` | `/api/urls*` | 100 req / 時間 |
 | `api/urls/ip/day` | `/api/urls*` | 1000 req / 日 |
 
-制限超過時は 429 に `Retry-After` ヘッダーと日本語メッセージを含む JSON を返す。新しいエンドポイントを追加したらここに制限を追加する。
+制限超過時は 429 に `Retry-After` ヘッダーと日本語メッセージを含む JSON を返す。新しいエンドポイントを追加したらここに制限を追加する。ただし、入力を受け付けない静的な HTML のページ（`PagesController` の GET）は対象外とする。
 
 ## 特殊ケース：クローラー対応（RedirectsController）
 
